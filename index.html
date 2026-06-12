@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Restaurant-Guide Landshut</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Restaurant-Guide Landshut</h1>
+      <div id="user-info" class="user-info" hidden>
+        <span id="user-display-name"></span>
+        <button id="logout-button" type="button">Abmelden</button>
+      </div>
+    </header>
+
+    <main id="app">
+      <!-- Anmelde- und Registrierungsbereich -->
+      <section id="auth-section" class="card">
+        <div class="tabs">
+          <button id="tab-login" class="tab-button active" type="button">
+            Anmelden
+          </button>
+          <button id="tab-register" class="tab-button" type="button">
+            Registrieren
+          </button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <label for="login-email">E-Mail</label>
+          <input
+            id="login-email"
+            type="email"
+            required
+            autocomplete="email"
+          />
+
+          <label for="login-password">Passwort</label>
+          <input
+            id="login-password"
+            type="password"
+            required
+            autocomplete="current-password"
+          />
+
+          <button type="submit">Anmelden</button>
+          <p class="error-message" id="login-error" hidden></p>
+        </form>
+
+        <form id="register-form" class="auth-form" hidden>
+          <label for="register-name">Anzeigename</label>
+          <input
+            id="register-name"
+            type="text"
+            required
+            placeholder="z. B. Lena"
+          />
+
+          <label for="register-email">E-Mail</label>
+          <input
+            id="register-email"
+            type="email"
+            required
+            autocomplete="email"
+          />
+
+          <label for="register-password">Passwort</label>
+          <input
+            id="register-password"
+            type="password"
+            required
+            minlength="6"
+            autocomplete="new-password"
+          />
+
+          <button type="submit">Registrieren</button>
+          <p class="error-message" id="register-error" hidden></p>
+        </form>
+      </section>
+
+      <!-- Hauptbereich der App, nur sichtbar wenn angemeldet -->
+      <section id="main-section" class="card" hidden>
+        <p>
+          Du bist angemeldet. Die Restaurant-Liste folgt im nächsten
+          Bau-Schritt.
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
