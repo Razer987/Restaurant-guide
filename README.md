@@ -13,6 +13,8 @@ Kriterien bewerten und vergleichen können.
 
 ```
 ├─ index.html              # Einstiegsseite
+├─ manifest.json           # PWA-Konfiguration
+├─ service-worker.js       # PWA: Offline-Grundgerüst & Installierbarkeit
 ├─ css/style.css           # Styles
 ├─ js/
 │  ├─ supabase.js          # Supabase-Client (zentral)
@@ -21,6 +23,7 @@ Kriterien bewerten und vergleichen können.
 │  ├─ ratings.js           # Kriterien & Bewertungen laden/speichern
 │  ├─ util.js              # Hilfsfunktionen (z. B. Durchschnitt)
 │  └─ app.js                # Seiten-Steuerung
+├─ icons/                  # App-Icons (Platzhalter, austauschbar)
 ├─ supabase/schema.sql     # Datenbank-Schema + RLS-Regeln
 └─ SETUP.md                # Einrichtungs-Anleitung
 ```
@@ -40,5 +43,16 @@ gestartet wird.
 - [x] **Schritt 5:** Restaurant hinzufügen
 - [x] **Schritt 6+7:** Detailansicht mit Vergleich beider Nutzer + eigene
       Bewertung je Kriterium speichern
-- [ ] Schritt 8: PWA (manifest, service worker, icons)
+- [x] **Schritt 8:** PWA (manifest, service worker, Platzhalter-Icons)
 - [ ] Schritt 9: Deployment (Netlify/Vercel)
+
+## Hinweise zur PWA
+
+- Die App-Icons (`icons/icon-192.png`, `icons/icon-512.png`) sind
+  einfache Platzhalter (Teller-Symbol). Eigene Icons können diese
+  Dateien einfach ersetzen (gleicher Name, gleiche Größe).
+- Der Service Worker cacht nur das **Grundgerüst** (HTML/CSS/JS/Icons).
+  Restaurant- und Bewertungsdaten kommen weiterhin live von Supabase
+  und sind ohne Internetverbindung nicht verfügbar.
+- Installation auf Android: Seite in Chrome öffnen → Menü → "Zum
+  Startbildschirm hinzufügen".

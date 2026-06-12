@@ -1,0 +1,25 @@
+{
+  "name": "Restaurant-Guide Landshut",
+  "short_name": "Restaurants",
+  "description": "Restaurants in Landshut bewerten und vergleichen.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f3",
+  "theme_color": "#d9480f",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

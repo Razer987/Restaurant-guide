@@ -456,3 +456,12 @@ supabase.auth.onAuthStateChange((_event, session) => {
 // ---------- Beim ersten Laden der Seite prüfen, ob schon angemeldet ----------
 const sitzung = await aktuelleSitzungHolen();
 uiAktualisieren(sitzung);
+
+// ---------- PWA: Service Worker registrieren ----------
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch((fehler) => {
+      console.error("Service Worker konnte nicht registriert werden:", fehler);
+    });
+  });
+}
