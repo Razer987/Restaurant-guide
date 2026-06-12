@@ -1,9 +1,25 @@
 // ============================================================
-// restaurants.js – Restaurants laden und Durchschnittsnoten
-// berechnen
+// restaurants.js – Restaurants laden, hinzufügen und
+// Durchschnittsnoten berechnen
 // ============================================================
 
 import { supabase } from "./supabase.js";
+
+// Legt ein neues Restaurant an. Leere Felder werden als null
+// gespeichert (sind in der Datenbank optional).
+export async function restaurantHinzufuegen({ name, art, stadtteil, adresse, userId }) {
+  const { error } = await supabase.from("restaurants").insert({
+    name,
+    art: art || null,
+    stadtteil: stadtteil || null,
+    adresse: adresse || null,
+    created_by: userId,
+  });
+
+  if (error) {
+    throw new Error(`Restaurant konnte nicht hinzugefügt werden: ${error.message}`);
+  }
+}
 
 // Lädt alle Restaurants, alphabetisch sortiert.
 export async function restaurantsLaden() {

@@ -82,6 +82,27 @@
       <!-- Hauptbereich der App, nur sichtbar wenn angemeldet -->
       <section id="main-section" class="card" hidden>
         <h2>Restaurants</h2>
+
+        <details id="add-restaurant-details">
+          <summary>Neues Restaurant hinzufügen</summary>
+          <form id="add-restaurant-form" class="auth-form">
+            <label for="restaurant-name">Name *</label>
+            <input id="restaurant-name" type="text" required />
+
+            <label for="restaurant-art">Art (z. B. Italienisch, Burger)</label>
+            <input id="restaurant-art" type="text" />
+
+            <label for="restaurant-stadtteil">Stadtteil</label>
+            <input id="restaurant-stadtteil" type="text" />
+
+            <label for="restaurant-adresse">Adresse</label>
+            <input id="restaurant-adresse" type="text" />
+
+            <button type="submit">Hinzufügen</button>
+            <p class="error-message" id="add-restaurant-error" hidden></p>
+          </form>
+        </details>
+
         <p id="restaurant-list-status"></p>
         <ul id="restaurant-list" class="restaurant-list"></ul>
       </section>

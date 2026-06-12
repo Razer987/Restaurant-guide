@@ -35,7 +35,7 @@ gestartet wird.
       (`supabase/schema.sql`)
 - [x] **Schritt 3:** Login/Registrierung + Profil (Anzeigename)
 - [x] **Schritt 4:** Restaurant-Liste mit Durchschnittsnote
-- [ ] Schritt 5: Restaurant hinzufügen
+- [x] **Schritt 5:** Restaurant hinzufügen
 - [ ] Schritt 6: Bewerten-Seite
 - [ ] Schritt 7: Detailansicht mit Vergleich beider Nutzer
 - [ ] Schritt 8: PWA (manifest, service worker, icons)

@@ -132,6 +132,21 @@ button[type="submit"]:hover,
   margin: 0.4rem 0 0;
 }
 
+#add-restaurant-details {
+  margin-bottom: var(--abstand);
+}
+
+#add-restaurant-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--farbe-primary);
+  padding: 0.4rem 0;
+}
+
+#add-restaurant-details .auth-form {
+  margin-top: 0.5rem;
+}
+
 .restaurant-list {
   list-style: none;
   margin: 0;

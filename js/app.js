@@ -14,6 +14,7 @@ import {
   profilHolen,
 } from "./auth.js";
 import {
+  restaurantHinzufuegen,
   restaurantsLaden,
   bewertungenLaden,
   durchschnittBerechnen,
@@ -35,6 +36,13 @@ const registerError = document.getElementById("register-error");
 
 const restaurantListStatus = document.getElementById("restaurant-list-status");
 const restaurantList = document.getElementById("restaurant-list");
+const addRestaurantDetails = document.getElementById("add-restaurant-details");
+const addRestaurantForm = document.getElementById("add-restaurant-form");
+const addRestaurantError = document.getElementById("add-restaurant-error");
+
+// Die aktuell angemeldete Sitzung. Wird von uiAktualisieren() gepflegt
+// und z. B. beim Hinzufügen eines Restaurants benötigt (für created_by).
+let aktuelleSitzung = null;
 
 // ---------- Hilfsfunktionen ----------
 
@@ -52,6 +60,8 @@ function fehlerVerstecken(element) {
 
 // Schaltet die Anzeige zwischen "angemeldet" und "nicht angemeldet" um.
 async function uiAktualisieren(session) {
+  aktuelleSitzung = session;
+
   if (session) {
     authSection.hidden = true;
     mainSection.hidden = false;
@@ -177,6 +187,37 @@ registerForm.addEventListener("submit", async (event) => {
     await uiAktualisieren(await aktuelleSitzungHolen());
   } catch (fehler) {
     fehlerAnzeigen(registerError, fehler);
+  }
+});
+
+// ---------- Restaurant hinzufügen ----------
+addRestaurantForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  fehlerVerstecken(addRestaurantError);
+
+  const name = document.getElementById("restaurant-name").value.trim();
+  const art = document.getElementById("restaurant-art").value.trim();
+  const stadtteil = document.getElementById("restaurant-stadtteil").value.trim();
+  const adresse = document.getElementById("restaurant-adresse").value.trim();
+
+  if (!name) {
+    fehlerAnzeigen(addRestaurantError, new Error("Bitte einen Namen eingeben."));
+    return;
+  }
+
+  try {
+    await restaurantHinzufuegen({
+      name,
+      art,
+      stadtteil,
+      adresse,
+      userId: aktuelleSitzung.user.id,
+    });
+    addRestaurantForm.reset();
+    addRestaurantDetails.open = false;
+    await restaurantListeLaden();
+  } catch (fehler) {
+    fehlerAnzeigen(addRestaurantError, fehler);
   }
 });
 
