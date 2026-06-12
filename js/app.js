@@ -13,6 +13,11 @@ import {
   aktuelleSitzungHolen,
   profilHolen,
 } from "./auth.js";
+import {
+  restaurantsLaden,
+  bewertungenLaden,
+  durchschnittBerechnen,
+} from "./restaurants.js";
 
 // ---------- HTML-Elemente ----------
 const authSection = document.getElementById("auth-section");
@@ -27,6 +32,9 @@ const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
 const loginError = document.getElementById("login-error");
 const registerError = document.getElementById("register-error");
+
+const restaurantListStatus = document.getElementById("restaurant-list-status");
+const restaurantList = document.getElementById("restaurant-list");
 
 // ---------- Hilfsfunktionen ----------
 
@@ -56,11 +64,69 @@ async function uiAktualisieren(session) {
       console.error(fehler);
       userDisplayName.textContent = session.user.email;
     }
+
+    await restaurantListeLaden();
   } else {
     authSection.hidden = false;
     mainSection.hidden = true;
     userInfo.hidden = true;
     userDisplayName.textContent = "";
+    restaurantList.innerHTML = "";
+    restaurantListStatus.textContent = "";
+  }
+}
+
+// Erstellt ein <li>-Element für ein einzelnes Restaurant inkl.
+// Durchschnittsnote.
+function restaurantElementErstellen(restaurant, durchschnitt) {
+  const li = document.createElement("li");
+  li.className = "restaurant-item";
+
+  const info = document.createElement("div");
+  info.className = "restaurant-info";
+
+  const name = document.createElement("strong");
+  name.textContent = restaurant.name;
+
+  const details = document.createElement("div");
+  details.className = "restaurant-details";
+  const teile = [restaurant.art, restaurant.stadtteil].filter(Boolean);
+  details.textContent = teile.join(" · ");
+
+  info.append(name, details);
+
+  const note = document.createElement("span");
+  note.className = "restaurant-note";
+  note.textContent =
+    durchschnitt === null ? "Noch keine Bewertung" : `⭐ ${durchschnitt.toFixed(1)}`;
+
+  li.append(info, note);
+  return li;
+}
+
+// Lädt die Restaurant-Liste samt Durchschnittsnoten und zeigt sie an.
+async function restaurantListeLaden() {
+  restaurantListStatus.textContent = "Lade Restaurants…";
+  restaurantList.innerHTML = "";
+
+  try {
+    const [restaurants, bewertungen] = await Promise.all([
+      restaurantsLaden(),
+      bewertungenLaden(),
+    ]);
+
+    if (restaurants.length === 0) {
+      restaurantListStatus.textContent = "Noch keine Restaurants vorhanden.";
+      return;
+    }
+
+    restaurantListStatus.textContent = "";
+    for (const restaurant of restaurants) {
+      const durchschnitt = durchschnittBerechnen(bewertungen, restaurant.id);
+      restaurantList.appendChild(restaurantElementErstellen(restaurant, durchschnitt));
+    }
+  } catch (fehler) {
+    restaurantListStatus.textContent = fehler.message;
   }
 }
 

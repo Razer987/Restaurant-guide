@@ -17,6 +17,7 @@ Kriterien bewerten und vergleichen können.
 ├─ js/
 │  ├─ supabase.js          # Supabase-Client (zentral)
 │  ├─ auth.js              # Login, Logout, Registrierung, Profil
+│  ├─ restaurants.js       # Restaurants laden, Durchschnitt berechnen
 │  └─ app.js                # Seiten-Steuerung
 ├─ supabase/schema.sql     # Datenbank-Schema + RLS-Regeln
 └─ SETUP.md                # Einrichtungs-Anleitung
@@ -33,7 +34,7 @@ gestartet wird.
 - [x] **Schritt 1+2:** Projektgerüst, Styles, Supabase-Client, DB-Schema
       (`supabase/schema.sql`)
 - [x] **Schritt 3:** Login/Registrierung + Profil (Anzeigename)
-- [ ] Schritt 4: Restaurant-Liste mit Durchschnittsnote
+- [x] **Schritt 4:** Restaurant-Liste mit Durchschnittsnote
 - [ ] Schritt 5: Restaurant hinzufügen
 - [ ] Schritt 6: Bewerten-Seite
 - [ ] Schritt 7: Detailansicht mit Vergleich beider Nutzer
