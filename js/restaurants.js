@@ -4,6 +4,7 @@
 // ============================================================
 
 import { supabase } from "./supabase.js";
+import { durchschnitt } from "./util.js";
 
 // Legt ein neues Restaurant an. Leere Felder werden als null
 // gespeichert (sind in der Datenbank optional).
@@ -52,12 +53,9 @@ export async function bewertungenLaden() {
 // Berechnet die Durchschnittsnote für ein Restaurant aus einer Liste
 // von Bewertungen. Gibt null zurück, wenn es noch keine Bewertung gibt.
 export function durchschnittBerechnen(bewertungen, restaurantId) {
-  const passende = bewertungen.filter((b) => b.restaurant_id === restaurantId);
+  const passende = bewertungen
+    .filter((b) => b.restaurant_id === restaurantId)
+    .map((b) => b.score);
 
-  if (passende.length === 0) {
-    return null;
-  }
-
-  const summe = passende.reduce((acc, b) => acc + b.score, 0);
-  return summe / passende.length;
+  return durchschnitt(passende);
 }

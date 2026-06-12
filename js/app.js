@@ -19,6 +19,13 @@ import {
   bewertungenLaden,
   durchschnittBerechnen,
 } from "./restaurants.js";
+import {
+  kriterienLaden,
+  profileLaden,
+  bewertungenFuerRestaurantLaden,
+  bewertungSpeichern,
+} from "./ratings.js";
+import { durchschnitt } from "./util.js";
 
 // ---------- HTML-Elemente ----------
 const authSection = document.getElementById("auth-section");
@@ -40,9 +47,27 @@ const addRestaurantDetails = document.getElementById("add-restaurant-details");
 const addRestaurantForm = document.getElementById("add-restaurant-form");
 const addRestaurantError = document.getElementById("add-restaurant-error");
 
+const detailSection = document.getElementById("detail-section");
+const backButton = document.getElementById("back-button");
+const detailRestaurantName = document.getElementById("detail-restaurant-name");
+const detailStatus = document.getElementById("detail-status");
+const comparisonTable = document.getElementById("comparison-table");
+const comparisonHeaderRow = document.getElementById("comparison-header-row");
+const comparisonBody = document.getElementById("comparison-body");
+const ratingForm = document.getElementById("rating-form");
+const ratingError = document.getElementById("rating-error");
+const ratingSuccess = document.getElementById("rating-success");
+
 // Die aktuell angemeldete Sitzung. Wird von uiAktualisieren() gepflegt
 // und z. B. beim Hinzufügen eines Restaurants benötigt (für created_by).
 let aktuelleSitzung = null;
+
+// Das Restaurant, dessen Detailansicht gerade offen ist (oder null).
+let aktuellesRestaurant = null;
+
+// Liste der Bewertungs-Kriterien. Wird beim ersten Öffnen einer
+// Detailansicht einmal geladen und danach wiederverwendet.
+let kriterienCache = null;
 
 // ---------- Hilfsfunktionen ----------
 
@@ -52,10 +77,16 @@ function fehlerAnzeigen(element, fehler) {
   element.hidden = false;
 }
 
-// Versteckt eine zuvor angezeigte Fehlermeldung wieder.
+// Versteckt eine zuvor angezeigte Fehler- oder Erfolgsmeldung wieder.
 function fehlerVerstecken(element) {
   element.hidden = true;
   element.textContent = "";
+}
+
+// Zeigt eine Erfolgsmeldung in einem <p>-Element an.
+function erfolgAnzeigen(element, text) {
+  element.textContent = text;
+  element.hidden = false;
 }
 
 // Schaltet die Anzeige zwischen "angemeldet" und "nicht angemeldet" um.
@@ -111,6 +142,7 @@ function restaurantElementErstellen(restaurant, durchschnitt) {
     durchschnitt === null ? "Noch keine Bewertung" : `⭐ ${durchschnitt.toFixed(1)}`;
 
   li.append(info, note);
+  li.addEventListener("click", () => detailAnzeigen(restaurant));
   return li;
 }
 
@@ -138,6 +170,147 @@ async function restaurantListeLaden() {
   } catch (fehler) {
     restaurantListStatus.textContent = fehler.message;
   }
+}
+
+// Zeigt die Detailansicht eines Restaurants: Vergleichstabelle
+// (beide Nutzer) + Formular für die eigene Bewertung.
+async function detailAnzeigen(restaurant) {
+  aktuellesRestaurant = restaurant;
+
+  mainSection.hidden = true;
+  detailSection.hidden = false;
+  detailRestaurantName.textContent = restaurant.name;
+  detailStatus.textContent = "Lade…";
+  comparisonTable.hidden = true;
+  comparisonHeaderRow.innerHTML = "";
+  comparisonBody.innerHTML = "";
+  ratingForm.innerHTML = "";
+  fehlerVerstecken(ratingError);
+  fehlerVerstecken(ratingSuccess);
+
+  try {
+    if (!kriterienCache) {
+      kriterienCache = await kriterienLaden();
+    }
+
+    const [bewertungen, profile] = await Promise.all([
+      bewertungenFuerRestaurantLaden(restaurant.id),
+      profileLaden(),
+    ]);
+
+    detailStatus.textContent = "";
+    vergleichsTabelleRendern(kriterienCache, bewertungen, profile);
+    bewertungsformularRendern(kriterienCache, bewertungen);
+  } catch (fehler) {
+    detailStatus.textContent = fehler.message;
+  }
+}
+
+// Baut die Vergleichstabelle: pro Kriterium die Noten aller Nutzer
+// nebeneinander sowie den Durchschnitt.
+function vergleichsTabelleRendern(kriterien, bewertungen, profile) {
+  comparisonHeaderRow.innerHTML = "";
+  comparisonBody.innerHTML = "";
+
+  if (kriterien.length === 0) {
+    comparisonTable.hidden = true;
+    return;
+  }
+
+  comparisonTable.hidden = false;
+
+  const kriteriumHeader = document.createElement("th");
+  kriteriumHeader.textContent = "Kriterium";
+  comparisonHeaderRow.appendChild(kriteriumHeader);
+
+  for (const profil of profile) {
+    const th = document.createElement("th");
+    th.textContent = profil.display_name;
+    comparisonHeaderRow.appendChild(th);
+  }
+
+  const durchschnittHeader = document.createElement("th");
+  durchschnittHeader.textContent = "Ø";
+  comparisonHeaderRow.appendChild(durchschnittHeader);
+
+  for (const kriterium of kriterien) {
+    const tr = document.createElement("tr");
+
+    const nameCell = document.createElement("td");
+    nameCell.textContent = kriterium.name;
+    tr.appendChild(nameCell);
+
+    const bewertungenFuerKriterium = bewertungen.filter(
+      (b) => b.criterion_id === kriterium.id
+    );
+
+    for (const profil of profile) {
+      const cell = document.createElement("td");
+      const eigene = bewertungenFuerKriterium.find((b) => b.user_id === profil.id);
+      cell.textContent = eigene ? String(eigene.score) : "–";
+      tr.appendChild(cell);
+    }
+
+    const durchschnittCell = document.createElement("td");
+    const mittelwert = durchschnitt(bewertungenFuerKriterium.map((b) => b.score));
+    durchschnittCell.textContent = mittelwert === null ? "–" : mittelwert.toFixed(1);
+    tr.appendChild(durchschnittCell);
+
+    comparisonBody.appendChild(tr);
+  }
+}
+
+// Baut das Formular für die eigene Bewertung: pro Kriterium eine
+// Auswahl (1-5) und ein optionales Kommentarfeld, vorbelegt mit der
+// bisherigen eigenen Bewertung (falls vorhanden).
+function bewertungsformularRendern(kriterien, bewertungen) {
+  ratingForm.innerHTML = "";
+
+  const eigeneBewertungen = bewertungen.filter(
+    (b) => b.user_id === aktuelleSitzung.user.id
+  );
+
+  for (const kriterium of kriterien) {
+    const eigene = eigeneBewertungen.find((b) => b.criterion_id === kriterium.id);
+
+    const row = document.createElement("div");
+    row.className = "rating-row";
+    row.dataset.criterionId = kriterium.id;
+
+    const label = document.createElement("label");
+    label.textContent = kriterium.name;
+
+    const select = document.createElement("select");
+    select.className = "rating-score";
+
+    const leereOption = document.createElement("option");
+    leereOption.value = "";
+    leereOption.textContent = "– keine Bewertung –";
+    select.appendChild(leereOption);
+
+    for (let wert = 1; wert <= 5; wert++) {
+      const option = document.createElement("option");
+      option.value = String(wert);
+      option.textContent = String(wert);
+      select.appendChild(option);
+    }
+
+    select.value = eigene ? String(eigene.score) : "";
+
+    const kommentar = document.createElement("input");
+    kommentar.type = "text";
+    kommentar.className = "rating-comment";
+    kommentar.placeholder = "Kommentar (optional)";
+    kommentar.value = eigene?.kommentar ?? "";
+
+    row.append(label, select, kommentar);
+    ratingForm.appendChild(row);
+  }
+
+  const submitButton = document.createElement("button");
+  submitButton.type = "submit";
+  submitButton.textContent = "Speichern";
+  ratingForm.appendChild(submitButton);
 }
 
 // ---------- Tabs zwischen Anmelden und Registrieren ----------
@@ -218,6 +391,51 @@ addRestaurantForm.addEventListener("submit", async (event) => {
     await restaurantListeLaden();
   } catch (fehler) {
     fehlerAnzeigen(addRestaurantError, fehler);
+  }
+});
+
+// ---------- Zurück zur Restaurant-Liste ----------
+backButton.addEventListener("click", async () => {
+  aktuellesRestaurant = null;
+  detailSection.hidden = true;
+  mainSection.hidden = false;
+  await restaurantListeLaden();
+});
+
+// ---------- Eigene Bewertung speichern ----------
+ratingForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  fehlerVerstecken(ratingError);
+  fehlerVerstecken(ratingSuccess);
+
+  const zeilen = ratingForm.querySelectorAll(".rating-row");
+
+  try {
+    for (const zeile of zeilen) {
+      const scoreWert = zeile.querySelector(".rating-score").value;
+
+      if (!scoreWert) {
+        continue; // Kriterium wurde nicht bewertet -> nichts speichern
+      }
+
+      const kommentarWert = zeile.querySelector(".rating-comment").value.trim();
+
+      await bewertungSpeichern({
+        userId: aktuelleSitzung.user.id,
+        restaurantId: aktuellesRestaurant.id,
+        criterionId: zeile.dataset.criterionId,
+        score: Number(scoreWert),
+        kommentar: kommentarWert,
+      });
+    }
+
+    erfolgAnzeigen(ratingSuccess, "Bewertung gespeichert.");
+
+    const bewertungen = await bewertungenFuerRestaurantLaden(aktuellesRestaurant.id);
+    const profile = await profileLaden();
+    vergleichsTabelleRendern(kriterienCache, bewertungen, profile);
+  } catch (fehler) {
+    fehlerAnzeigen(ratingError, fehler);
   }
 });
 

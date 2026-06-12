@@ -106,6 +106,28 @@
         <p id="restaurant-list-status"></p>
         <ul id="restaurant-list" class="restaurant-list"></ul>
       </section>
+
+      <!-- Detailansicht eines Restaurants: Vergleich + eigene Bewertung -->
+      <section id="detail-section" class="card" hidden>
+        <button id="back-button" type="button" class="back-button">
+          ← Zurück zur Liste
+        </button>
+        <h2 id="detail-restaurant-name"></h2>
+        <p id="detail-status"></p>
+
+        <h3>Vergleich</h3>
+        <table id="comparison-table" class="comparison-table" hidden>
+          <thead>
+            <tr id="comparison-header-row"></tr>
+          </thead>
+          <tbody id="comparison-body"></tbody>
+        </table>
+
+        <h3>Meine Bewertung</h3>
+        <form id="rating-form" class="rating-form"></form>
+        <p class="error-message" id="rating-error" hidden></p>
+        <p class="success-message" id="rating-success" hidden></p>
+      </section>
     </main>
 
     <script type="module" src="js/app.js"></script>
