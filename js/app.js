@@ -1,9 +1,10 @@
 // ============================================================
-// app.js – Steuerung der Seite (Login-Bereich)
+// app.js – Steuerung der Seite
 // ============================================================
-// Verbindet die HTML-Elemente von index.html mit den Funktionen
-// aus auth.js. Weitere Seiten-Bereiche (Restaurant-Liste usw.)
-// kommen in späteren Bau-Schritten dazu.
+// Verbindet die HTML-Elemente von index.html mit den Funktionen aus
+// auth.js, restaurants.js und ratings.js: Login/Registrierung,
+// Restaurant-Liste, Restaurant hinzufügen sowie die Detailansicht mit
+// Vergleich und eigener Bewertung.
 
 import { supabase } from "./supabase.js";
 import {
@@ -119,7 +120,7 @@ async function uiAktualisieren(session) {
 
 // Erstellt ein <li>-Element für ein einzelnes Restaurant inkl.
 // Durchschnittsnote.
-function restaurantElementErstellen(restaurant, durchschnitt) {
+function restaurantElementErstellen(restaurant, durchschnittswert) {
   const li = document.createElement("li");
   li.className = "restaurant-item";
 
@@ -139,7 +140,7 @@ function restaurantElementErstellen(restaurant, durchschnitt) {
   const note = document.createElement("span");
   note.className = "restaurant-note";
   note.textContent =
-    durchschnitt === null ? "Noch keine Bewertung" : `⭐ ${durchschnitt.toFixed(1)}`;
+    durchschnittswert === null ? "Noch keine Bewertung" : `⭐ ${durchschnittswert.toFixed(1)}`;
 
   li.append(info, note);
   li.addEventListener("click", () => detailAnzeigen(restaurant));
@@ -164,8 +165,8 @@ async function restaurantListeLaden() {
 
     restaurantListStatus.textContent = "";
     for (const restaurant of restaurants) {
-      const durchschnitt = durchschnittBerechnen(bewertungen, restaurant.id);
-      restaurantList.appendChild(restaurantElementErstellen(restaurant, durchschnitt));
+      const durchschnittswert = durchschnittBerechnen(bewertungen, restaurant.id);
+      restaurantList.appendChild(restaurantElementErstellen(restaurant, durchschnittswert));
     }
   } catch (fehler) {
     restaurantListStatus.textContent = fehler.message;

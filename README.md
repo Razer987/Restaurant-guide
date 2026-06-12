@@ -44,7 +44,7 @@ gestartet wird.
 - [x] **Schritt 6+7:** Detailansicht mit Vergleich beider Nutzer + eigene
       Bewertung je Kriterium speichern
 - [x] **Schritt 8:** PWA (manifest, service worker, Platzhalter-Icons)
-- [ ] Schritt 9: Deployment (Netlify/Vercel)
+- [x] **Schritt 9:** Deployment vorbereitet (siehe [DEPLOY.md](./DEPLOY.md))
 
 ## Hinweise zur PWA
 

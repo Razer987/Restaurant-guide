@@ -1,0 +1,4 @@
+# Netlify-Konfiguration für eine statische Seite (kein Build-Schritt
+# nötig, da reines HTML/CSS/JS).
+[build]
+  publish = "."
